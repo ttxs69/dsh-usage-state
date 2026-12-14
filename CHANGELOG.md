@@ -4,12 +4,12 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。0.3.0起发布npm，之前仅GitHub分发。已发布日期按 [npm registry](https://registry.npmjs.org/dsh-usage-state) 的UTC记录；历史比较引用说明见文末。
 
-## [Unreleased]
+## [0.4.19] - 2026-12-15
 
 ### Added
 
+- 显式支持 DSH `0.3.0-rc.2`：扩展 `engines.dsh` 与 `dsh-settings` peer 范围，开发依赖随宿主升到 `0.3.0-rc.2` 与 Cordis `4.2.0`，重新构建三个预构建入口。插件使用的槽位、配置表单、remote 与 RPC 契约在该宿主上未变，故无代码迁移。
 - 新增 MiniMax M Plan 数据源：`minimax` / `minimax-cn` 等路由及声明 `api.minimaxi.com`、`api.minimax.io` 的自定义 provider 自动显示 5h / 7d 已用百分比与重置倒计时。额度固定从官方用量域名读取（`www.minimax.cn`，镜像 `www.minimaxi.com` / `www.minimax.io` 及旧版路径），provider 推理地址不接收密钥；`base_resp` 1004 归为凭据无效。契约依官方 M Plan FAQ（2026-12-04）；同日用真实 M Plan Scale 订阅 Key 验收通过（5h 已用 1%、`end_time` 一致，周额度 `status=3` 无限制不显示），并据真实载荷修正 `remains_time` 为毫秒。
-
 ### Engineering
 
 - 对齐共享插件工程基座 `v0.2.0-rc.1`（`5380365eedf23e199ce7e8d0cb96b183b8660a80`）：升级 `mise.toml` 接入 `setup` / `check`（含 `check:shell`）/ `verify:host` 串行 DAG，补齐 EGM L1 文档（`docs/README.md`、`docs/workflow.md`、`src/README.md`）与根 `.rgignore` 历史降噪，并由基座 `locked-run.mjs` 替代本地 `verify-engineering.mjs` 脚手架。
