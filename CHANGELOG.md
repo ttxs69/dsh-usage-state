@@ -4,6 +4,12 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。0.3.0起发布npm，之前仅GitHub分发。已发布日期按 [npm registry](https://registry.npmjs.org/dsh-usage-state) 的UTC记录；历史比较引用说明见文末。
 
+## [Unreleased]
+
+### Engineering
+
+- `smoke:runtime` 增加 `minimax-cn` 的运行时断言：预构建产物必须仍把该 provider 解析到 MiniMax 数据源并给出 5h / 7d 窗口。本机 profile 安装的构建只从 `local` 分支打包。
+
 ## [0.4.19] - 2026-12-15
 
 ### Added

@@ -37,12 +37,12 @@ new Script(readFileSync(path.join(packageRoot, manifest.exports['./client'].defa
 const supplied = new Map(), urls = []
 const ctx = {
   get: name => name === 'credentials' ? {
-    resolve: async ref => ['DEEPSEEK_API_KEY', 'KIMI_CODING_API_KEY'].includes(ref) ? { value: 'runtime-smoke-fake-key', source: 'test' } : undefined,
+    resolve: async ref => ['DEEPSEEK_API_KEY', 'KIMI_CODING_API_KEY', 'MINIMAX_API_KEY'].includes(ref) ? { value: 'runtime-smoke-fake-key', source: 'test' } : undefined,
     describe: async () => ({ configured: true, source: 'test', writable: true }),
   } : name === 'deepseekAccount' ? {
     getPlatformSession: async () => ({ origin: 'https://platform.deepseek.com', token: 'runtime-smoke-fake-grant' }),
     getBalance: async () => ({ status: 'ready', value: [{ currency: 'CNY', balance: '8' }], bonusWallets: [{ currency: 'CNY', balance: '2' }] }),
-  } : name === 'llm' ? { listProviders: () => [{ id: 'deepseek-official' }, { id: 'kimi-code' }, { id: 'deepseek-account' }] } : undefined,
+  } : name === 'llm' ? { listProviders: () => [{ id: 'deepseek-official' }, { id: 'kimi-code' }, { id: 'deepseek-account' }, { id: 'minimax-cn' }] } : undefined,
   on: () => () => {}, effect: callback => callback(), provide: (key, value) => supplied.set(key, value),
   timeout: () => () => {}, interval: () => () => {},
 }
@@ -53,14 +53,21 @@ const service = host.createUsageState(ctx, {
     urls.push(url)
     return { ok: true, status: 200, json: async () => url.includes('api.kimi.com')
       ? { usages: { limit_5h: { used_ratio: 0.25 }, limit_month_total: { used_ratio: 0.5 } } }
-      : { balance_infos: [{ currency: 'CNY', total_balance: '42.25' }] } }
+      : url.includes('minimax.cn')
+        ? { base_resp: { status_code: 0 }, model_remains: [{
+            model_name: 'general', current_interval_remaining_percent: 75, current_weekly_remaining_percent: 90,
+            current_interval_status: 1, current_weekly_status: 1,
+          }] }
+        : { balance_infos: [{ currency: 'CNY', total_balance: '42.25' }] } }
   },
 })
 const view = await service.getState(false)
-assert.deepEqual(urls, ['https://api.deepseek.com/user/balance', 'https://api.kimi.com/coding/v1/usages'])
+assert.deepEqual(urls, ['https://api.deepseek.com/user/balance', 'https://api.kimi.com/coding/v1/usages', 'https://www.minimax.cn/v1/token_plan/remains'])
 assert.deepEqual(view.snapshots['kimi:coding-plan'].windows, [{ id: '5h', usedPercent: 25 }, { id: 'month', usedPercent: 50 }])
 assert.ok(Object.values(view.snapshots).some(snapshot => snapshot.balances.some(balance => balance.amount === 42.25 && balance.currency === 'CNY')))
 assert.deepEqual(view.snapshots['deepseek:account'].balances, [{ amount: 10, currency: 'CNY', granted: 2, toppedUp: 8 }])
+assert.ok(Object.hasOwn(view.snapshots, 'minimax:coding-plan'), 'the MiniMax source must survive this build: a build from upstream without it is not installable')
+assert.deepEqual(view.snapshots['minimax:coding-plan'].windows, [{ id: '5h', usedPercent: 25 }, { id: '7d', usedPercent: 10 }])
 assert.doesNotMatch(JSON.stringify(view), /runtime-smoke-fake-grant/)
 assert.equal(supplied.get('usageState'), service)
 assert.equal(service.typertRemote.service, service)

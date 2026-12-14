@@ -49,6 +49,7 @@ DSH 的余额与额度插件：Host 查询账户读数，Client 在设置页和�
 3. 三个预构建入口位于 `lib/`，必须从源码统一重建并随源码审阅/提交，不能只手改 bundle。修改发布资源时同步 exports/files，检查实际 tarball 内的图标、locale 和运行文件。
 4. `npm run verify:artifacts` 比较 **HEAD**；提交前重建造成的差异是预期，但不能绕过或隐藏检查。提交后再运行 `npm run verify`；不要为让检查变绿而自动提交。
 5. `smoke:runtime` 无参数时运行本地预构建 fixture；`--tarball` 会创建独立安装环境。安装、重启宿主、发版及真实账户操作需在用户要求的范围内，不因本地测试自动修改当前 GUI profile。
+6. 本机 profile 安装的构建只从 `local` 分支打包。它带着 `feat/minimax-source` 的 MiniMax 数据源，`upstream/main` 没有；`local` 的 `smoke:runtime` 用 `minimax-cn` 走一遍真实的查询与解析路径，合并或重建时丢掉这个数据源会让 `mise run check` 直接红。装包前对 `npm pack` 的 tarball 跑 `node scripts/runtime-smoke.mjs --tarball <tgz>`，同一断言会检查装进去的那份产物。
 
 报告区分源码/fixture测试、实际包验证和真实宿主/浏览器验收；记录未通过的检查与原因，不用单元测试成功代替视觉或真实账户成功。待发变更写入 [CHANGELOG.md](CHANGELOG.md) 的 Unreleased，文档只同步本次直接影响的当前行为，不改写历史发布证据。
 
